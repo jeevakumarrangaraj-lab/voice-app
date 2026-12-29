@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mixVoiceWithMusicPcm } from './audioProcessing.ts';
+import { encodeWavToMp3Blob, mixVoiceWithMusicPcm } from './audioProcessing.ts';
 import { buildBackupPayload, validateAndParseBackup } from './backupUtils.ts';
 import {
   SAMPLE_BULK_CSV,
@@ -16,7 +16,6 @@ import {
   splitLinesIntoSections,
 } from './sectionUtils.ts';
 import { normalizeUsageForToday } from './usageTracker.ts';
-import { EXPORT_DIMENSIONS } from './videoExport.ts';
 
 function makeTestWav(pcm: Int16Array, sampleRate: number): Uint8Array {
   const dataSize = pcm.length * 2;
@@ -139,7 +138,7 @@ test('renderBulkTemplateScript fills placeholders with sensible fallbacks', () =
   assert.equal(rendered, 'Aura Silks — 30% off until a limited time. DM us today');
 });
 
-test('backup roundtrip preserves projects and brand kits and strips unsafe logo URLs', () => {
+test('backup roundtrip preserves projects and brand kits cleanly', () => {
   const payload = buildBackupPayload({
     projects: [
       {
@@ -157,14 +156,9 @@ test('backup roundtrip preserves projects and brand kits and strips unsafe logo 
       {
         id: 'k1',
         name: 'Aura',
-        logoDataUrl: 'javascript:alert(1)',
-        primaryColor: '#b91c1c',
-        backgroundColor: '#111827',
-        textColor: '#ffffff',
         voice: 'Kore',
         styleDirection: 'Crisp',
-        dictionary: [],
-        captionStyle: 'bold-box',
+        dictionary: [{ id: 'd1', word: 'Aura', spokenAs: 'Aw-ra' }],
       },
     ],
     favourites: ['Kore', 'Puck'],
@@ -173,7 +167,8 @@ test('backup roundtrip preserves projects and brand kits and strips unsafe logo 
   assert.equal(parsed.projects.length, 1);
   assert.equal(parsed.projects[0].name, 'Launch Ad');
   assert.equal(parsed.brandKits.length, 1);
-  assert.equal(parsed.brandKits[0].logoDataUrl, null);
+  assert.equal(parsed.brandKits[0].voice, 'Kore');
+  assert.equal(parsed.brandKits[0].dictionary.length, 1);
   assert.deepEqual(parsed.favourites, ['Kore', 'Puck']);
 
   assert.throws(() => validateAndParseBackup('{not json'), /not valid JSON/i);
@@ -189,17 +184,6 @@ test('normalizeUsageForToday resets counts when date changes and clamps negative
     normalizeUsageForToday({ date: '2026-01-02', ttsRequests: -3, aiRequests: 2.9 }, '2026-01-02'),
     { date: '2026-01-02', ttsRequests: 0, aiRequests: 2 }
   );
-});
-
-test('EXPORT_DIMENSIONS provides 9:16, 16:9, 4:5, and 1:1 presets', () => {
-  assert.equal(EXPORT_DIMENSIONS['9:16'].width, 1080);
-  assert.equal(EXPORT_DIMENSIONS['9:16'].height, 1920);
-  assert.equal(EXPORT_DIMENSIONS['16:9'].width, 1920);
-  assert.equal(EXPORT_DIMENSIONS['16:9'].height, 1080);
-  assert.equal(EXPORT_DIMENSIONS['4:5'].width, 1080);
-  assert.equal(EXPORT_DIMENSIONS['4:5'].height, 1350);
-  assert.equal(EXPORT_DIMENSIONS['1:1'].width, 1080);
-  assert.equal(EXPORT_DIMENSIONS['1:1'].height, 1080);
 });
 
 test('splitLinesIntoSections chunks long scripts without breaking lines and builds cumulative timings', () => {
@@ -232,52 +216,51 @@ test('splitLinesIntoSections chunks long scripts without breaking lines and buil
   assert.equal(timings[timings.length - 1].endSeconds, 4);
 });
 
-test('mixVoiceWithMusicPcm preserves and ducks original video audio during active voice speech', () => {
-  const sampleRate = 8000;
-  // 1s voice WAV: first 0.5s silent (0 amplitude), next 0.5s speech tone (0.35 amplitude)
+test('mixVoiceWithMusicPcm ducks custom music under active voice speech and encodeWavToMp3Blob outputs audio/mpeg', async () => {
+  const sampleRate = 24000;
+  // 1s voice WAV: first 0.5s silent, next 0.5s speech tone
   const pcm = new Int16Array(sampleRate);
   for (let i = Math.floor(sampleRate * 0.5); i < sampleRate; i += 1) {
     pcm[i] = Math.round(Math.sin((2 * Math.PI * 220 * i) / sampleRate) * 0.35 * 32767);
   }
   const voiceWavBytes = makeTestWav(pcm, sampleRate);
 
-  // Constant original video background tone (0.5 amplitude)
-  const videoSamples = new Float32Array(sampleRate);
-  for (let i = 0; i < sampleRate; i += 1) {
-    videoSamples[i] = 0.5;
-  }
+  const musicSamples = new Float32Array(sampleRate);
+  musicSamples.fill(0.5);
 
   const mixedBytes = mixVoiceWithMusicPcm({
     voiceWavBytes,
-    musicBed: 'none',
-    musicVolume: 0,
+    musicBed: 'custom',
+    musicVolume: 0.4,
+    customMusicSamples: musicSamples,
+    customMusicSampleRate: sampleRate,
     autoDuck: true,
     duckStrength: 0.75,
-    videoAudioSamples: videoSamples,
-    videoAudioSampleRate: sampleRate,
-    keepVideoAudio: true,
-    videoAudioVolume: 0.6,
-    duckVideoAudio: true,
   });
 
-  // Read silent part (frame 1000..1500): pure unducked video level ~ 0.5 * 0.6 = 0.30
   const view = new DataView(mixedBytes.buffer, mixedBytes.byteOffset, mixedBytes.byteLength);
   let silentAvg = 0;
-  for (let i = 1000; i < 1500; i += 1) {
+  for (let i = 2000; i < 4000; i += 1) {
     silentAvg += view.getInt16(44 + i * 2, true) / 32768;
   }
-  silentAvg /= 500;
+  silentAvg /= 2000;
 
-  // Read active speech part (frame 6500..7500): mean value reflects ducked video DC offset (~ 0.30 * 0.25 = 0.075)
   let speechMeanOffset = 0;
-  for (let i = 6500; i < 7500; i += 1) {
+  for (let i = 16000; i < 20000; i += 1) {
     speechMeanOffset += view.getInt16(44 + i * 2, true) / 32768;
   }
-  speechMeanOffset /= 1000;
+  speechMeanOffset /= 4000;
 
-  assert.ok(silentAvg > 0.24, `expected unducked video audio ~0.30 during silence, got ${silentAvg}`);
+  assert.ok(silentAvg > 0.16, `expected unducked custom music ~0.20 during silence, got ${silentAvg}`);
   assert.ok(
     speechMeanOffset < silentAvg * 0.5,
-    `expected ducked video offset < half of silent (${silentAvg}), got ${speechMeanOffset}`
+    `expected ducked custom music offset < half of silent (${silentAvg}), got ${speechMeanOffset}`
   );
+
+  const mp3Blob = encodeWavToMp3Blob(mixedBytes, 128);
+  assert.equal(mp3Blob.type, 'audio/mpeg');
+  assert.ok(mp3Blob.size > 1000, `expected non-empty MP3 output, got ${mp3Blob.size} bytes`);
+  const mp3Head = new Uint8Array(await mp3Blob.slice(0, 2).arrayBuffer());
+  assert.equal(mp3Head[0], 0xff);
+  assert.ok((mp3Head[1] & 0xe0) === 0xe0, 'expected valid MP3 frame sync header');
 });

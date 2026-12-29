@@ -137,11 +137,11 @@ export function ProjectsModal({
             Start a New Empty Project
           </p>
           <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-            <span>What kind of video is this?</span>
+            <span>What kind of audio is this?</span>
             <select
               value={newVideoType}
               onChange={(e) => setNewVideoType(e.target.value as VideoType)}
-              aria-label="New project video type"
+              aria-label="New project audio format"
               className="min-h-[42px] rounded-lg border border-zinc-200 bg-white px-2.5 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             >
               {VIDEO_TYPE_OPTIONS.map((opt) => (
@@ -157,7 +157,7 @@ export function ProjectsModal({
               value={newCustomVideoType}
               onChange={(e) => setNewCustomVideoType(e.target.value)}
               placeholder="Custom format (e.g. Podcast intro, Course lesson)…"
-              aria-label="Custom video type"
+              aria-label="Custom audio format"
               className="min-h-[42px] rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             />
           )}

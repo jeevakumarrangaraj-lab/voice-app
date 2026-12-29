@@ -41,7 +41,7 @@ export function BrandKitsModal({
     <BottomSheet open={open} title="Brand Kits" onClose={onClose}>
       <div className="flex flex-col gap-4">
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Save client logo, colours, voice, delivery style, caption style, and pronunciation dictionary ({currentDictionary.length} entries).
+          Save default voice, delivery style, and pronunciation dictionary ({currentDictionary.length} entries) per brand or project style.
         </p>
 
         <form onSubmit={handleCreate} className="flex gap-2">
@@ -49,7 +49,7 @@ export function BrandKitsModal({
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="New client kit name…"
+            placeholder="New brand kit name…"
             aria-label="New brand kit name"
             className="min-h-[44px] flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
           />
@@ -64,11 +64,9 @@ export function BrandKitsModal({
         </form>
 
         <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-          <span
-            className="inline-block h-3.5 w-3.5 rounded-full border border-zinc-300"
-            style={{ backgroundColor: currentSettings.primaryColor }}
-          />
-          <span>Current: {currentSettings.voice} · {currentSettings.captionStyle}</span>
+          <span>
+            Current: {currentSettings.voice} · {currentDictionary.length} pronunciation terms
+          </span>
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -84,28 +82,16 @@ export function BrandKitsModal({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {kit.logoDataUrl ? (
-                      <img
-                        src={kit.logoDataUrl}
-                        alt={kit.name}
-                        className="h-8 w-8 rounded-lg object-cover"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <div
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-                        style={{ backgroundColor: kit.primaryColor }}
-                      >
-                        {kit.name.slice(0, 2).toUpperCase()}
-                      </div>
-                    )}
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#b91c1c] text-xs font-bold text-white">
+                      {kit.name.slice(0, 2).toUpperCase()}
+                    </div>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {kit.name}
                       </p>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        {kit.voice} · {kit.dictionary.length} terms · {kit.captionStyle}
+                        {kit.voice} · {kit.dictionary.length} terms
                       </p>
                     </div>
                   </div>
@@ -119,6 +105,12 @@ export function BrandKitsModal({
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
+
+                {kit.styleDirection && (
+                  <p className="line-clamp-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {kit.styleDirection}
+                  </p>
+                )}
 
                 <div className="flex gap-2">
                   <button

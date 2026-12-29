@@ -9,7 +9,6 @@ import { ExportStepPanel } from './components/ExportStepPanel';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MusicStyleStepPanel } from './components/MusicStyleStepPanel';
 import { OfflineBanner } from './components/OfflineBanner';
-import { PhonePreview9x16 } from './components/PhonePreview9x16';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ScriptStepPanel } from './components/ScriptStepPanel';
 import { StudioModals, type StudioModalId } from './components/StudioModals';
@@ -17,6 +16,7 @@ import { StudioToolbar } from './components/StudioToolbar';
 import { TimelineBar } from './components/TimelineBar';
 import { TopBar } from './components/TopBar';
 import { VoiceStepPanel } from './components/VoiceStepPanel';
+import { WaveformPlayer } from './components/WaveformPlayer';
 import { useExportHandlers } from './hooks/useExportHandlers';
 import { useStudioAudio } from './hooks/useStudioAudio';
 import { useStudioPersistence } from './hooks/useStudioPersistence';
@@ -24,7 +24,6 @@ import { useTtsGeneration } from './hooks/useTtsGeneration';
 import { useUndoRedo } from './hooks/useUndoRedo';
 import type {
   AiScriptOption,
-  BackgroundMediaItem,
   BackupPayload,
   BrandKit,
   DailyUsageStats,
@@ -39,7 +38,6 @@ import type {
   VideoType,
   VoiceName,
 } from './types/studio';
-import { decodeAudioArrayBufferToMono } from './utils/audioProcessing';
 import { MUSIC_BED_OPTIONS } from './utils/musicBed';
 import { runPreExportChecks } from './utils/preExportCheck';
 import {
@@ -77,20 +75,7 @@ export default function App({ onSignOut }: AppProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [openModal, setOpenModal] = useState<StudioModalId>(null);
-  const [bgMedia, setBgMedia] = useState<BackgroundMediaItem[]>([]);
-  const [bgMediaAudioMap, setBgMediaAudioMap] = useState<
-    Record<string, { samples: Float32Array; sampleRate: number }>
-  >({});
-  const blobUrlsRef = useRef<Set<string>>(new Set());
   const [usageStats, setUsageStats] = useState<DailyUsageStats>(() => loadDailyUsage());
-
-  useEffect(() => {
-    const urls = blobUrlsRef.current;
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      urls.clear();
-    };
-  }, []);
 
   const recordUsage = useCallback((kind: 'tts' | 'ai') => {
     setUsageStats(incrementDailyUsage(kind, 1));
@@ -194,40 +179,6 @@ export default function App({ onSignOut }: AppProps) {
     [lines, settings.pauseStyle, settings.scriptLanguage]
   );
 
-  const activeVideoAudioPcm = useMemo(() => {
-    const tracks = bgMedia
-      .filter((m) => m.kind === 'video')
-      .map((m) => bgMediaAudioMap[m.id])
-      .filter(Boolean);
-    if (tracks.length === 0) return null;
-    if (tracks.length === 1) return tracks[0];
-    const targetRate = tracks[0].sampleRate;
-    const totalLen = tracks.reduce(
-      (sum, t) => sum + Math.max(1, Math.round((t.samples.length / t.sampleRate) * targetRate)),
-      0
-    );
-    const merged = new Float32Array(totalLen);
-    let offset = 0;
-    for (const track of tracks) {
-      if (track.sampleRate === targetRate) {
-        merged.set(track.samples, offset);
-        offset += track.samples.length;
-      } else {
-        const count = Math.max(
-          1,
-          Math.round((track.samples.length / track.sampleRate) * targetRate)
-        );
-        const ratio = track.sampleRate / targetRate;
-        for (let i = 0; i < count; i += 1) {
-          merged[offset + i] =
-            track.samples[Math.min(track.samples.length - 1, Math.floor(i * ratio))] ?? 0;
-        }
-        offset += count;
-      }
-    }
-    return { samples: merged, sampleRate: targetRate };
-  }, [bgMedia, bgMediaAudioMap]);
-
   const audioStubDurationRef = useRef<number>(estimatedDuration);
   const audio = useStudioAudio({
     activeTake,
@@ -235,7 +186,6 @@ export default function App({ onSignOut }: AppProps) {
     takes,
     settings,
     customMusicPcm,
-    videoAudioPcm: activeVideoAudioPcm,
     effectiveDuration: audioStubDurationRef.current,
     callTtsApi: tts.callTtsApi,
     onError: setErrorMessage,
@@ -264,111 +214,13 @@ export default function App({ onSignOut }: AppProps) {
     activeTake,
     lines,
     settings,
-    bgMedia,
     playbackRate: audio.playbackRate,
     effectiveDuration,
-    timedWindows,
     activeProjectName: activeProject?.name || 'voiceover',
-    brandTitle,
     buildMixedWavForTake: audio.buildMixedWavForTake,
     onError: setErrorMessage,
     onExportStatus: setExportStatus,
   });
-
-  const handleUploadBgMedia = (fileList: FileList) => {
-    const remaining = Math.max(0, 6 - bgMedia.length);
-    const files = Array.from(fileList).slice(0, remaining);
-    files.forEach((file) => {
-      const isVideo = file.type.startsWith('video/');
-      const isImage = file.type.startsWith('image/');
-      if (!isVideo && !isImage) {
-        setErrorMessage('Only PNG, JPG, WebP images or MP4/WebM videos are supported.');
-        return;
-      }
-      const maxBytes = isVideo ? 60 * 1024 * 1024 : 5 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        setErrorMessage(
-          isVideo
-            ? `"${file.name}" exceeds the 60 MB video limit.`
-            : `"${file.name}" exceeds the 5 MB image limit.`
-        );
-        return;
-      }
-      const id = `bg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      if (isVideo) {
-        const objectUrl = URL.createObjectURL(file);
-        blobUrlsRef.current.add(objectUrl);
-        const item: BackgroundMediaItem = {
-          id,
-          kind: 'video',
-          name: file.name,
-          mimeType: file.type,
-          dataUrl: objectUrl,
-        };
-        setBgMedia((prev) => (prev.length >= 6 ? prev : [...prev, item]));
-        void file
-          .arrayBuffer()
-          .then((buf) => decodeAudioArrayBufferToMono(buf))
-          .then((decoded) => {
-            if (decoded.samples.length > 0) {
-              setBgMediaAudioMap((prev) => ({
-                ...prev,
-                [id]: { samples: decoded.samples, sampleRate: decoded.sampleRate },
-              }));
-              setBgMedia((prev) =>
-                prev.map((m) =>
-                  m.id === id ? { ...m, durationSeconds: decoded.durationSeconds } : m
-                )
-              );
-            }
-          })
-          .catch(() => {
-            // Video has no audio track or unsupported codec for audio extraction
-          });
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          const item: BackgroundMediaItem = {
-            id,
-            kind: 'image',
-            name: file.name,
-            mimeType: file.type,
-            dataUrl: reader.result,
-          };
-          setBgMedia((prev) => (prev.length >= 6 ? prev : [...prev, item]));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const handleMoveBgMedia = (index: number, direction: -1 | 1) => {
-    setBgMedia((prev) => {
-      const target = index + direction;
-      if (target < 0 || target >= prev.length) return prev;
-      const copy = [...prev];
-      const [moved] = copy.splice(index, 1);
-      copy.splice(target, 0, moved);
-      return copy;
-    });
-  };
-
-  const handleUploadLogo = (file: File) => {
-    if (file.size > 2 * 1024 * 1024) {
-      setErrorMessage('Logo image must be under 2 MB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
-        setSettings((prev) => ({ ...prev, logoDataUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
 
   // Global keyboard shortcuts: Space play/pause, Ctrl+Enter generate, Ctrl+Z undo, Ctrl+Shift+Z redo
   useEffect(() => {
@@ -653,7 +505,6 @@ export default function App({ onSignOut }: AppProps) {
     estimatedDuration,
     actualDuration: activeTake && !activeTake.isSingleLine ? activeTake.durationSeconds : null,
     customMusicList,
-    bgMedia,
     onUploadMusic: (file: File) =>
       void handleUploadMusic(file, (id, name) =>
         setSettings((prev) => ({
@@ -681,54 +532,40 @@ export default function App({ onSignOut }: AppProps) {
           customMusicName: null,
         }))
       ),
-    onUploadLogo: handleUploadLogo,
-    onUploadBgMedia: handleUploadBgMedia,
-    onRemoveBgMedia: (id: string) => {
-      setBgMedia((prev) => {
-        const target = prev.find((item) => item.id === id);
-        if (target && target.dataUrl.startsWith('blob:')) {
-          URL.revokeObjectURL(target.dataUrl);
-          blobUrlsRef.current.delete(target.dataUrl);
-        }
-        return prev.filter((item) => item.id !== id);
-      });
-      setBgMediaAudioMap((prev) => {
-        if (!(id in prev)) return prev;
-        const copy = { ...prev };
-        delete copy[id];
-        return copy;
-      });
-    },
-    onMoveBgMedia: handleMoveBgMedia,
     onChange: (patch: Partial<StudioSettings>) => setSettings((prev) => ({ ...prev, ...patch })),
   };
 
-  const previewProps = {
+  const waveformPlayerProps = {
     activeTake,
     windows: timedWindows,
     currentTime: audio.currentTime,
     durationSeconds: effectiveDuration,
+    targetSeconds: settings.targetSeconds,
+    estimatedDuration,
     isPlaying: audio.isPlaying,
     isGenerating: tts.isGenerating,
     progressText: tts.progressText,
     progressPercent: tts.progressPercent,
     playbackRate: audio.playbackRate,
-    primaryColor: settings.primaryColor,
-    backgroundColor: settings.backgroundColor,
-    textColor: settings.textColor,
-    logoDataUrl: settings.logoDataUrl,
     brandTitle,
-    captionStyle: settings.captionStyle,
     musicLabel,
     isLanguageOutdated,
-    aspectRatio: settings.exportAspectRatio ?? '9:16',
-    bgMedia,
-    bgZoom: settings.bgZoom ?? 'ken-burns',
-    bgTransition: settings.bgTransition ?? 'crossfade',
-    bgOverlayOpacity: settings.bgOverlayOpacity ?? 0.55,
+    canGenerate: Boolean(nonEmptyScript) && !tts.isGenerating,
     onTogglePlay: () => void audio.handleTogglePlay(),
     onRestart: () => audio.handleSeek(0),
+    onSeek: audio.handleSeek,
     onChangeSpeed: audio.setPlaybackRate,
+    onGenerate: () => void tts.handleGenerateFull(),
+  };
+
+  const timelineProps = {
+    lines,
+    windows: timedWindows,
+    activeTake,
+    currentTime: audio.currentTime,
+    durationSeconds: effectiveDuration,
+    onSeek: audio.handleSeek,
+    onReorderLines: handleReorderLines,
   };
 
   const exportPanelProps = {
@@ -736,25 +573,15 @@ export default function App({ onSignOut }: AppProps) {
     previewedLineCount: orderedPreviewList.length,
     lineCount: activeLineCount,
     generationMode: settings.generationMode,
-    aspectRatio: settings.exportAspectRatio ?? '9:16',
-    coverHeadline: settings.coverHeadline ?? '',
     preExportIssues,
     isExportingMp3: exporter.isExportingMp3,
-    isExportingVideo: exporter.isExportingVideo,
-    isExportingCover: exporter.isExportingCover,
     isExportingBoth: tts.isExportingBoth,
-    videoProgress: exporter.videoProgress,
     exportStatusMessage: exportStatus,
     hasExactTimings,
     isLanguageOutdated,
     canExportBoth: Boolean(nonEmptyScript) && !tts.isGenerating,
-    onChangeCoverHeadline: (coverHeadline: string) =>
-      setSettings((prev) => ({ ...prev, coverHeadline })),
     onDownloadWav: () => activeTake && exporter.handleDownloadWav(activeTake, audio.playbackRate),
     onDownloadMp3: () => void exporter.handleDownloadMp3(),
-    onExportVideo: () => void exporter.handleExportVideo(),
-    onDownloadCover: () => void exporter.handleDownloadCover(),
-    onCancelVideo: exporter.handleCancelVideo,
     onDownloadSrt: () => exporter.handleDownloadSrt(),
     onShareAudio: () => void exporter.handleShareAudio(),
     onOpenReviewShare: () => setOpenModal('clientReview'),
@@ -814,8 +641,8 @@ export default function App({ onSignOut }: AppProps) {
         </div>
       )}
 
-      {/* Desktop 3-pane creator studio */}
-      <main className="mx-auto hidden min-h-0 w-full max-w-[1600px] flex-1 flex-col gap-3 overflow-hidden px-6 py-3 lg:flex">
+      {/* Desktop 3-pane audio creator studio */}
+      <main className="mx-auto hidden min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden px-6 py-3 lg:flex">
         <div className="grid min-h-0 flex-1 grid-cols-12 items-stretch gap-4 overflow-hidden">
           <section
             aria-label="Script editor panel"
@@ -825,10 +652,11 @@ export default function App({ onSignOut }: AppProps) {
           </section>
 
           <section
-            aria-label="Live phone preview"
-            className="col-span-4 flex min-h-0 flex-col items-center justify-center overflow-hidden py-1"
+            aria-label="Audio waveform and timeline"
+            className="studio-scroll col-span-4 flex min-h-0 flex-col justify-center gap-3 overflow-y-auto px-1"
           >
-            <PhonePreview9x16 {...previewProps} />
+            <WaveformPlayer {...waveformPlayerProps} />
+            <TimelineBar {...timelineProps} />
           </section>
 
           <aside
@@ -861,18 +689,6 @@ export default function App({ onSignOut }: AppProps) {
             {rightTab === 'export' && <ExportStepPanel {...exportPanelProps} />}
           </aside>
         </div>
-
-        <div className="shrink-0">
-          <TimelineBar
-            lines={lines}
-            windows={timedWindows}
-            activeTake={activeTake}
-            currentTime={audio.currentTime}
-            durationSeconds={effectiveDuration}
-            onSeek={audio.handleSeek}
-            onReorderLines={handleReorderLines}
-          />
-        </div>
       </main>
 
       {/* Mobile / Tablet: One step per screen */}
@@ -881,8 +697,9 @@ export default function App({ onSignOut }: AppProps) {
         {activeStep === 'voice' && <VoiceStepPanel {...voicePanelProps} />}
         {activeStep === 'style' && <MusicStyleStepPanel {...stylePanelProps} />}
         {activeStep === 'export' && (
-          <div className="flex flex-col gap-5">
-            <PhonePreview9x16 {...previewProps} />
+          <div className="flex flex-col gap-4">
+            <WaveformPlayer {...waveformPlayerProps} />
+            <TimelineBar {...timelineProps} />
             <ExportStepPanel {...exportPanelProps} />
           </div>
         )}
@@ -929,13 +746,8 @@ export default function App({ onSignOut }: AppProps) {
           setActiveBrandKitId(kit.id);
           setSettings((prev) => ({
             ...prev,
-            primaryColor: kit.primaryColor,
-            backgroundColor: kit.backgroundColor,
-            textColor: kit.textColor,
-            logoDataUrl: kit.logoDataUrl,
             voice: kit.voice,
             styleDirection: kit.styleDirection,
-            captionStyle: kit.captionStyle,
           }));
           setDictionary(kit.dictionary);
         }}
@@ -943,14 +755,9 @@ export default function App({ onSignOut }: AppProps) {
           const kit: BrandKit = {
             id: `kit-${Date.now()}`,
             name,
-            logoDataUrl: settings.logoDataUrl,
-            primaryColor: settings.primaryColor,
-            backgroundColor: settings.backgroundColor,
-            textColor: settings.textColor,
             voice: settings.voice,
             styleDirection: settings.styleDirection,
             dictionary: [...dictionary],
-            captionStyle: settings.captionStyle,
           };
           setBrandKits((prev) => [...prev, kit]);
           setActiveBrandKitId(kit.id);
@@ -961,14 +768,9 @@ export default function App({ onSignOut }: AppProps) {
               k.id === id
                 ? {
                     ...k,
-                    logoDataUrl: settings.logoDataUrl,
-                    primaryColor: settings.primaryColor,
-                    backgroundColor: settings.backgroundColor,
-                    textColor: settings.textColor,
                     voice: settings.voice,
                     styleDirection: settings.styleDirection,
                     dictionary: [...dictionary],
-                    captionStyle: settings.captionStyle,
                   }
                 : k
             )

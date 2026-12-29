@@ -16,7 +16,7 @@ export interface SplitSectionsOptions {
 
 /**
  * Splits a multi-line script into balanced sections without ever cutting inside a line.
- * Each section stays compact enough for reliable single-request TTS generation on long videos.
+ * Each section stays compact enough for reliable single-request TTS generation on long scripts.
  */
 function expandLongLine(line: ScriptLine, maxChars: number): ScriptLine[] {
   const trimmed = line.text.trim();

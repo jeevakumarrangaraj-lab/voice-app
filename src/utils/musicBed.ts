@@ -18,8 +18,8 @@ export const MUSIC_BED_OPTIONS: {
   },
   {
     id: 'upbeat-reel',
-    label: 'Upbeat Reel',
-    description: 'Light rhythmic pulse for IG ads',
+    label: 'Upbeat',
+    description: 'Light rhythmic groove behind speech',
   },
 ];
 
@@ -81,7 +81,7 @@ function sampleBed(type: MusicBedType, t: number): number {
 
 /**
  * Mixes a subtle synthesized background music bed underneath a 16-bit PCM WAV voiceover,
- * with smooth fade-in (0.3s) and fade-out (0.8s) so exports sound reel-ready.
+ * with smooth fade-in (0.3s) and fade-out (0.8s) so exports sound studio-ready.
  */
 export function mixVoiceWithMusicBed(
   voiceWavBytes: Uint8Array,

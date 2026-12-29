@@ -201,7 +201,7 @@ export function ClientReviewModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               maxLength={120}
-              placeholder="e.g. YourBrand – Launch Video v2"
+              placeholder="e.g. YourBrand – Launch Audio v2"
               className="min-h-[44px] rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </label>

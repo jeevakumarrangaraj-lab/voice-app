@@ -20,7 +20,6 @@ interface UseStudioAudioOptions {
   takes: TakeRecord[];
   settings: StudioSettings;
   customMusicPcm: { samples: Float32Array; sampleRate: number } | null;
-  videoAudioPcm?: { samples: Float32Array; sampleRate: number } | null;
   effectiveDuration: number;
   callTtsApi: (params: {
     script: string;
@@ -36,7 +35,6 @@ export function useStudioAudio({
   takes,
   settings,
   customMusicPcm,
-  videoAudioPcm = null,
   effectiveDuration,
   callTtsApi,
   onError,
@@ -67,18 +65,13 @@ export function useStudioAudio({
         customMusicSampleRate: customMusicPcm?.sampleRate,
         autoDuck: settings.autoDuck,
         duckStrength: settings.duckStrength,
-        videoAudioSamples: videoAudioPcm?.samples ?? null,
-        videoAudioSampleRate: videoAudioPcm?.sampleRate,
-        keepVideoAudio: settings.keepVideoAudio ?? true,
-        videoAudioVolume: settings.videoAudioVolume ?? 0.45,
-        duckVideoAudio: settings.duckVideoAudio ?? true,
       });
       if (Math.abs(speed - 1) >= 0.01) {
         bytes = createSpeedAdjustedWav(bytes, speed);
       }
       return bytes;
     },
-    [settings, customMusicPcm, videoAudioPcm]
+    [settings, customMusicPcm]
   );
 
   // Sync audio element whenever active take or mix settings change
@@ -124,11 +117,7 @@ export function useStudioAudio({
     settings.autoDuck,
     settings.duckStrength,
     settings.normalizeLoudness,
-    settings.keepVideoAudio,
-    settings.videoAudioVolume,
-    settings.duckVideoAudio,
     customMusicPcm,
-    videoAudioPcm,
   ]);
 
   useEffect(() => {

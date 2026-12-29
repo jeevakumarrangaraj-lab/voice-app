@@ -88,21 +88,11 @@ export function validateAndParseBackup(rawJson: string): BackupPayload {
     .map((k, idx) => ({
       id: typeof k.id === 'string' && k.id.trim() ? k.id : `imp-kit-${Date.now()}-${idx}`,
       name: typeof k.name === 'string' && k.name.trim() ? k.name.trim() : `Brand Kit ${idx + 1}`,
-      logoDataUrl:
-        typeof k.logoDataUrl === 'string' && k.logoDataUrl.startsWith('data:image/')
-          ? k.logoDataUrl
-          : null,
-      primaryColor: typeof k.primaryColor === 'string' ? k.primaryColor : '#b91c1c',
-      backgroundColor: typeof k.backgroundColor === 'string' ? k.backgroundColor : '#111827',
-      textColor: typeof k.textColor === 'string' ? k.textColor : '#f9fafb',
       voice: (typeof k.voice === 'string' ? k.voice : 'Kore') as VoiceName,
       styleDirection: typeof k.styleDirection === 'string' ? k.styleDirection : DEFAULT_SETTINGS.styleDirection,
       dictionary: Array.isArray(k.dictionary)
         ? (k.dictionary as BrandKit['dictionary'])
         : [],
-      captionStyle: (typeof k.captionStyle === 'string'
-        ? k.captionStyle
-        : 'bold-box') as BrandKit['captionStyle'],
     }));
 
   if (projects.length === 0 && brandKits.length === 0) {

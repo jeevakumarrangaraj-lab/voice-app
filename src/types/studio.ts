@@ -52,12 +52,6 @@ export type LineEmotion =
   | 'calm'
   | 'confident';
 
-export type CaptionStyleId =
-  | 'bold-box'
-  | 'karaoke-glow'
-  | 'minimal-clean'
-  | 'brand-bar';
-
 export interface VoiceOption {
   id: VoiceName;
   label: string;
@@ -128,14 +122,9 @@ export interface PronunciationEntry {
 export interface BrandKit {
   id: string;
   name: string;
-  logoDataUrl: string | null;
-  primaryColor: string;
-  backgroundColor: string;
-  textColor: string;
   voice: VoiceName;
   styleDirection: string;
   dictionary: PronunciationEntry[];
-  captionStyle: CaptionStyleId;
 }
 
 export interface CustomMusicMeta {
@@ -165,21 +154,8 @@ export interface StudioSettings {
   autoTrimSilence: boolean;
   normalizeLoudness: boolean;
   generationMode: GenerationMode;
-  captionStyle: CaptionStyleId;
   customMusicId: string | null;
   customMusicName: string | null;
-  primaryColor: string;
-  backgroundColor: string;
-  textColor: string;
-  logoDataUrl: string | null;
-  exportAspectRatio?: ExportAspectRatio;
-  bgZoom?: BgZoomStyle;
-  bgTransition?: BgTransitionStyle;
-  bgOverlayOpacity?: number;
-  keepVideoAudio?: boolean;
-  videoAudioVolume?: number;
-  duckVideoAudio?: boolean;
-  coverHeadline?: string;
 }
 
 export interface WavMetadata {
@@ -260,21 +236,6 @@ export interface InstagramCaptionResult {
   shortHook: string;
   cta: string;
   hashtags: string[];
-}
-
-export type ExportAspectRatio = '9:16' | '16:9' | '4:5' | '1:1';
-
-export type BgZoomStyle = 'none' | 'zoom-in' | 'zoom-out' | 'ken-burns';
-
-export type BgTransitionStyle = 'crossfade' | 'slide' | 'none';
-
-export interface BackgroundMediaItem {
-  id: string;
-  kind: 'image' | 'video';
-  name: string;
-  mimeType: string;
-  dataUrl: string;
-  durationSeconds?: number;
 }
 
 export interface ScriptSection {

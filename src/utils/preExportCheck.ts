@@ -103,11 +103,11 @@ export function runPreExportChecks(params: {
       id: 'past-offer-date',
       severity: 'warning',
       title: `Date in script may have passed (${formatted})`,
-      detail: 'Double-check your mentioned date or deadline before publishing this video.',
+      detail: 'Double-check your mentioned date or deadline before exporting this audio.',
     });
   }
 
-  // 2. Check pacing vs target length (and short-form sweet spot only for short/ad videos)
+  // 2. Check pacing vs target length (and short-form sweet spot only for short/ad clips)
   const dur = params.durationSeconds;
   const isShortForm = videoType === 'ad' || videoType === 'short';
   if (isShortForm && dur > 90) {
@@ -115,7 +115,7 @@ export function runPreExportChecks(params: {
       id: 'ad-too-long',
       severity: 'warning',
       title: `Short-form script is long (${dur.toFixed(1)}s)`,
-      detail: 'Short-form feeds perform best under 60s. Consider tightening lines or switching to a longer video type.',
+      detail: 'Short-form spots perform best under 60s. Consider tightening lines or switching to a longer format.',
     });
   } else if (params.targetSeconds > 0 && dur > params.targetSeconds + Math.max(6, params.targetSeconds * 0.25)) {
     issues.push({

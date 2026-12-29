@@ -84,9 +84,9 @@ export const VIDEO_TYPE_OPTIONS: VideoTypeOption[] = [
   },
   {
     id: 'youtube',
-    label: 'YouTube video',
-    shortLabel: 'YouTube',
-    description: 'Longer channel intro, talking-head, or full video narration',
+    label: 'Podcast / Channel',
+    shortLabel: 'Podcast',
+    description: 'Longer channel intro, talking-point, or full episode narration',
     defaultTargetSeconds: 60,
     hasOfferAndDeadline: false,
     aiFields: [
@@ -94,9 +94,9 @@ export const VIDEO_TYPE_OPTIONS: VideoTypeOption[] = [
         key: 'topic',
         required: true,
         label: {
-          en: 'Video topic or title',
-          ta: 'வீடியோ தலைப்பு / பொருள்',
-          mix: 'Video topic / title',
+          en: 'Episode topic or title',
+          ta: 'தலைப்பு / பொருள்',
+          mix: 'Episode topic / title',
         },
         placeholder: {
           en: 'e.g. 5 budgeting habits that changed my year',
@@ -107,36 +107,36 @@ export const VIDEO_TYPE_OPTIONS: VideoTypeOption[] = [
       {
         key: 'details',
         label: {
-          en: 'Target audience & key takeaways',
-          ta: 'பார்வையாளர்கள் & முக்கிய குறிப்புகள்',
-          mix: 'Audience & key points',
+          en: 'Target listeners & key takeaways',
+          ta: 'கேட்போர் & முக்கிய குறிப்புகள்',
+          mix: 'Listeners & key points',
         },
         placeholder: {
           en: 'e.g. Beginners; cover common mistakes, 3 practical steps, bonus tip',
           ta: 'உ.ம்: மாணவர்கள் மற்றும் இளைஞர்கள்; 3 முக்கிய படிகள்',
-          mix: 'e.g. Young creators; 3 mistakes to avoid + quick checklist',
+          mix: 'e.g. Creators; 3 mistakes to avoid + quick checklist',
         },
       },
       {
         key: 'cta',
         label: {
-          en: 'Subscribe / outro callout',
+          en: 'Outro callout',
           ta: 'இறுதி அழைப்பு (Subscribe / கருத்து)',
-          mix: 'Outro / Subscribe CTA',
+          mix: 'Outro / Follow CTA',
         },
         placeholder: {
-          en: 'e.g. Subscribe and share your thoughts in the comments',
-          ta: 'உ.ம்: சேனலை Subscribe செய்து உங்கள் கருத்தை பதிவிடுங்கள்',
-          mix: 'e.g. Subscribe பண்ணுங்க, comment-ல சொல்லுங்க',
+          en: 'e.g. Follow and share your thoughts with us',
+          ta: 'உ.ம்: பின்தொடர்ந்து உங்கள் கருத்தை பதிவிடுங்கள்',
+          mix: 'e.g. Follow பண்ணுங்க, comment-ல சொல்லுங்க',
         },
       },
     ],
   },
   {
     id: 'short',
-    label: 'Short/Reel',
-    shortLabel: 'Short/Reel',
-    description: 'Fast vertical clip for Reels, Shorts, or TikTok',
+    label: 'Short Clip',
+    shortLabel: 'Short',
+    description: 'Crisp, fast-paced audio voiceover clip',
     defaultTargetSeconds: 25,
     hasOfferAndDeadline: false,
     aiFields: [
@@ -284,9 +284,9 @@ export const VIDEO_TYPE_OPTIONS: VideoTypeOption[] = [
   },
   {
     id: 'demo',
-    label: 'Product demo',
-    shortLabel: 'Demo',
-    description: 'Focused product walkthrough highlighting real workflows',
+    label: 'Product spotlight',
+    shortLabel: 'Spotlight',
+    description: 'Focused product walkthrough highlighting real benefits',
     defaultTargetSeconds: 40,
     hasOfferAndDeadline: false,
     aiFields: [
@@ -307,8 +307,8 @@ export const VIDEO_TYPE_OPTIONS: VideoTypeOption[] = [
       {
         key: 'details',
         label: {
-          en: 'Key features to show on screen',
-          ta: 'திரையில் காட்ட வேண்டிய முக்கிய அம்சங்கள்',
+          en: 'Key features to highlight',
+          ta: 'முக்கிய சிறப்பம்சங்கள்',
           mix: 'Key features to highlight',
         },
         placeholder: {
@@ -494,13 +494,13 @@ export const VIDEO_TYPE_OPTIONS: VideoTypeOption[] = [
         key: 'customTypeLabel',
         label: {
           en: 'Custom format name',
-          ta: 'உங்கள் வீடியோ வகை',
-          mix: 'Custom video format',
+          ta: 'உங்கள் ஒலி வகை',
+          mix: 'Custom audio format',
         },
         placeholder: {
           en: 'e.g. Podcast intro, Course welcome, Audio guide',
           ta: 'உ.ம்: பாட்காஸ்ட் அறிமுகம், பயிற்சி வரவேற்பு',
-          mix: 'e.g. Podcast intro, Course module, Event recap',
+          mix: 'e.g. Podcast intro, Course module, Audio recap',
         },
       },
       {
@@ -569,7 +569,7 @@ export function validateAiWriterInput(params: {
   if (!params.topic.trim()) {
     return params.videoType === 'ad'
       ? 'Please enter the product or business type.'
-      : 'Please enter the main topic or title for your video.';
+      : 'Please enter the main topic or title for your voiceover.';
   }
   if (params.videoType === 'ad' && !params.offer.trim()) {
     return 'Please enter the offer or main promise for your ad.';

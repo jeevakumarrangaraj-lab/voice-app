@@ -194,15 +194,15 @@ const ALLOWED_VIDEO_TYPES = new Set([
 
 const VIDEO_TYPE_PROMPT_LABELS: Record<string, string> = {
   ad: "promotional ad",
-  youtube: "YouTube video",
-  short: "short-form reel",
-  explainer: "explainer video",
+  youtube: "podcast or channel episode",
+  short: "short audio clip",
+  explainer: "explainer narration",
   tutorial: "step-by-step tutorial",
-  demo: "product demo",
+  demo: "product walkthrough",
   story: "narrative story",
   documentary: "documentary narration",
   invitation: "event invitation",
-  custom: "custom video",
+  custom: "custom audio",
 };
 
 const ACCENT_DESCRIPTIONS: Record<string, string> = {
@@ -221,8 +221,8 @@ function getDefaultStyleForLanguage(
 ): string {
   const formatDesc =
     videoType === "custom" && customVideoType.trim()
-      ? `${customVideoType.trim()} video`
-      : VIDEO_TYPE_PROMPT_LABELS[videoType] || "video voiceover";
+      ? `${customVideoType.trim()} audio`
+      : VIDEO_TYPE_PROMPT_LABELS[videoType] || "voiceover";
   const isEnglish = scriptLanguage === "en" || language.startsWith("en-");
   if (isEnglish) {
     const accent = ACCENT_DESCRIPTIONS[language] || "natural, clear English accent";
@@ -639,8 +639,8 @@ app.post("/api/ai/scripts", aiTextRateLimiter, async (req, res) => {
   const lineTarget = Math.max(4, Math.min(48, Math.round(targetSeconds / 4)));
   const formatLabel =
     videoType === "custom" && customVideoType
-      ? `${customVideoType} video`
-      : VIDEO_TYPE_PROMPT_LABELS[videoType] || "video";
+      ? `${customVideoType} audio`
+      : VIDEO_TYPE_PROMPT_LABELS[videoType] || "audio";
 
   const langPrompt =
     scriptLanguage === "en"
@@ -651,15 +651,15 @@ app.post("/api/ai/scripts", aiTextRateLimiter, async (req, res) => {
 
   const systemInstruction =
     scriptLanguage === "en"
-      ? `You are a senior video scriptwriter crafting natural ${formatLabel} voiceovers. Return clean JSON matching the requested schema. Scripts must read naturally aloud in spoken English without stage directions or emojis.`
+      ? `You are a senior audio scriptwriter crafting natural ${formatLabel} voiceovers. Return clean JSON matching the requested schema. Scripts must read naturally aloud in spoken English without stage directions or emojis.`
       : scriptLanguage === "ta"
-      ? `You are a senior Tamil video scriptwriter crafting natural ${formatLabel} voiceovers. Return clean JSON matching the requested schema. Scripts must read naturally aloud in spoken Tamil without stage directions or emojis.`
-      : `You are a senior Tamil Nadu video scriptwriter crafting natural ${formatLabel} voiceovers. Return clean JSON matching the requested schema. Scripts must read naturally aloud in spoken Tamil-English mix without stage directions or emojis.`;
+      ? `You are a senior Tamil audio scriptwriter crafting natural ${formatLabel} voiceovers. Return clean JSON matching the requested schema. Scripts must read naturally aloud in spoken Tamil without stage directions or emojis.`
+      : `You are a senior Tamil Nadu audio scriptwriter crafting natural ${formatLabel} voiceovers. Return clean JSON matching the requested schema. Scripts must read naturally aloud in spoken Tamil-English mix without stage directions or emojis.`;
 
   try {
     const promptLines = [
       langPrompt,
-      `Video format: ${formatLabel}`,
+      `Audio format: ${formatLabel}`,
       `${videoType === "ad" ? "Brand / business" : "Topic / subject"}: ${topic}`,
       videoType === "ad" ? `Offer: ${offer}` : "",
       videoType === "ad" && deadline ? `Deadline: ${deadline}` : "",
@@ -773,8 +773,8 @@ app.post("/api/ai/captions", aiTextRateLimiter, async (req, res) => {
     typeof body.customVideoType === "string" ? body.customVideoType.trim().slice(0, 60) : "";
   const formatLabel =
     videoType === "custom" && customVideoType
-      ? `${customVideoType} video`
-      : VIDEO_TYPE_PROMPT_LABELS[videoType] || "video";
+      ? `${customVideoType} audio`
+      : VIDEO_TYPE_PROMPT_LABELS[videoType] || "audio";
 
   try {
     const langInstruction =
@@ -786,8 +786,8 @@ app.post("/api/ai/captions", aiTextRateLimiter, async (req, res) => {
 
     const captionSystem =
       scriptLanguage === "en"
-        ? "You are a video content strategist. Return clean JSON matching the schema in natural English."
-        : "You are a Tamil video content strategist. Return clean JSON matching the schema.";
+        ? "You are an audio content strategist. Return clean JSON matching the schema in natural English."
+        : "You are a Tamil audio content strategist. Return clean JSON matching the schema.";
 
     const prompt = [
       langInstruction,
@@ -880,9 +880,9 @@ app.post("/api/ai/translate", aiTextRateLimiter, async (req, res) => {
 
   const targetDesc =
     targetLanguage === "en"
-      ? "crisp, natural, punchy spoken English suitable for a spoken video voiceover (no Tamil words)"
+      ? "crisp, natural, punchy spoken English suitable for a spoken audio voiceover (no Tamil words)"
       : targetLanguage === "ta"
-      ? "natural, everyday spoken Tamil script suitable for a spoken video voiceover"
+      ? "natural, everyday spoken Tamil script suitable for a spoken audio voiceover"
       : "natural, everyday spoken Tamil mixed with common English words (using Tamil script for Tamil words and English spelling for familiar English terms)";
 
   try {

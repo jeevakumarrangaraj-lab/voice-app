@@ -1,6 +1,5 @@
 import type {
   BrandKit,
-  CaptionStyleId,
   DeliveryPreset,
   LineEmotion,
   LineTiming,
@@ -64,19 +63,19 @@ export function getDefaultLocaleForScriptLanguage(lang: ScriptLanguage): string 
 }
 
 export const VOICE_SAMPLE_TEXT_BY_LANGUAGE: Record<ScriptLanguage, string> = {
-  ta: 'வணக்கம்! இது உங்க வீடியோவுக்கான தெளிவான தமிழ் குரல் மாதிரி.',
-  mix: 'வணக்கம்! இது உங்க video-க்கான natural voice sample.',
-  en: 'Hello! This is a quick voice sample for your next video project.',
+  ta: 'வணக்கம்! இது உங்க படைப்புக்கான தெளிவான தமிழ் குரல் மாதிரி.',
+  mix: 'வணக்கம்! இது உங்க audio-க்கான natural voice sample.',
+  en: 'Hello! This is a quick voice sample for your next audio project.',
 };
 
 export const DEFAULT_STYLE_DIRECTION_TAMIL =
-  'Natural, everyday spoken Tamil with a friendly, confident tone for a video voiceover. Keep pacing clear and engaging.';
+  'Natural, everyday spoken Tamil with a friendly, confident tone for a voiceover. Keep pacing clear and engaging.';
 
 export const DEFAULT_STYLE_DIRECTION_ENGLISH =
   'Natural, conversational, confident English voiceover. Keep pacing warm, engaging, and well articulated.';
 
 export const DEFAULT_STYLE_DIRECTION =
-  'Natural, everyday spoken Tamil mixed smoothly with common English words for a video voiceover. Say English words the way Tamil speakers normally do. Keep the delivery clear and engaging.';
+  'Natural, everyday spoken Tamil mixed smoothly with common English words for a voiceover. Say English words the way Tamil speakers normally do. Keep the delivery clear and engaging.';
 
 export const DEFAULT_STYLE_DIRECTIONS: Record<ScriptLanguage, string> = {
   ta: DEFAULT_STYLE_DIRECTION_TAMIL,
@@ -150,16 +149,8 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   autoTrimSilence: true,
   normalizeLoudness: true,
   generationMode: 'single',
-  captionStyle: 'bold-box',
   customMusicId: null,
   customMusicName: null,
-  primaryColor: '#b91c1c',
-  backgroundColor: '#111113',
-  textColor: '#f8fafc',
-  logoDataUrl: null,
-  keepVideoAudio: true,
-  videoAudioVolume: 0.45,
-  duckVideoAudio: true,
 };
 
 export const EMOTION_OPTIONS: { id: LineEmotion; label: string }[] = [
@@ -171,29 +162,13 @@ export const EMOTION_OPTIONS: { id: LineEmotion; label: string }[] = [
   { id: 'calm', label: 'Calm' },
 ];
 
-export const CAPTION_STYLE_PRESETS: {
-  id: CaptionStyleId;
-  label: string;
-  description: string;
-}[] = [
-  { id: 'bold-box', label: 'Bold Box', description: 'Dark rounded card with accent word highlight' },
-  { id: 'karaoke-glow', label: 'Karaoke Highlight', description: 'Moving accent pill behind active word' },
-  { id: 'minimal-clean', label: 'Minimal Clean', description: 'Unboxed crisp type with accent word' },
-  { id: 'brand-bar', label: 'Brand Bar', description: 'Full accent strip with gold active word' },
-];
-
 export const DEFAULT_BRAND_KITS: BrandKit[] = [
   {
     id: 'kit-default',
     name: 'Your Brand',
-    logoDataUrl: null,
-    primaryColor: '#b91c1c',
-    backgroundColor: '#111113',
-    textColor: '#f8fafc',
     voice: 'Kore',
     styleDirection: DEFAULT_STYLE_DIRECTION,
     dictionary: DEFAULT_PRONUNCIATION_DICTIONARY,
-    captionStyle: 'bold-box',
   },
 ];
 
@@ -214,7 +189,7 @@ export const VOICE_OPTIONS: VoiceOption[] = [
     gender: 'Female',
     pitch: 'High',
     description: 'Bright, brisk, clear articulation',
-    bestFor: 'Shorts & Reels',
+    bestFor: 'Short Clips & Promos',
     tags: ['Bright', 'Fast', 'Crisp'],
   },
   {
@@ -223,7 +198,7 @@ export const VOICE_OPTIONS: VoiceOption[] = [
     gender: 'Female',
     pitch: 'High',
     description: 'Youthful, upbeat, cheerful energy',
-    bestFor: 'Lifestyle & YouTube',
+    bestFor: 'Lifestyle & Channels',
     tags: ['Youthful', 'Upbeat', 'Creator'],
   },
   {
@@ -259,7 +234,7 @@ export const VOICE_OPTIONS: VoiceOption[] = [
     gender: 'Female',
     pitch: 'Mid',
     description: 'Smooth, polished, studio quality',
-    bestFor: 'Brand Films & Demos',
+    bestFor: 'Brand Stories & Demos',
     tags: ['Smooth', 'Polished', 'Premium'],
   },
   {
@@ -278,7 +253,7 @@ export const VOICE_OPTIONS: VoiceOption[] = [
     gender: 'Male',
     pitch: 'Mid',
     description: 'Upbeat, lively, friendly host',
-    bestFor: 'YouTube & Tech',
+    bestFor: 'Podcasts & Tech',
     tags: ['Upbeat', 'Tech', 'Host'],
   },
   {
@@ -350,10 +325,10 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
   mix: [
     {
       id: 'mix-short-hook',
-      label: 'Brisk Short / Reel',
+      label: 'Brisk Short Clip',
       description: 'Energetic, friendly Tamil-English creator tone',
       direction:
-        'Deliver in brisk, natural everyday Tamil mixed with common English words like an engaging short-video creator. Keep sentences crisp, upbeat, and easy to catch.',
+        'Deliver in brisk, natural everyday Tamil mixed with common English words like an engaging short-clip creator. Keep sentences crisp, upbeat, and easy to catch.',
       pauseStyle: 'short',
       scriptLanguage: 'mix',
       videoTypes: ['short', 'ad', 'custom'],
@@ -370,10 +345,10 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
     },
     {
       id: 'mix-youtube-host',
-      label: 'YouTube Creator Host',
+      label: 'Podcast / Channel Host',
       description: 'Conversational, engaging long-form narration',
       direction:
-        'Speak in warm, conversational, confident spoken Tamil mixed naturally with English like a seasoned YouTube creator talking directly to viewers. Vary emphasis naturally.',
+        'Speak in warm, conversational, confident spoken Tamil mixed naturally with English like a seasoned audio host talking directly to listeners. Vary emphasis naturally.',
       pauseStyle: 'short',
       scriptLanguage: 'mix',
       videoTypes: ['youtube', 'custom'],
@@ -412,7 +387,7 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
   ta: [
     {
       id: 'ta-short-hook',
-      label: 'வேகமான குறும்படம் / ரீல்',
+      label: 'வேகமான குறும்பதிவு',
       description: 'Energetic, conversational Tamil voiceover',
       direction: DEFAULT_STYLE_DIRECTION_TAMIL,
       pauseStyle: 'short',
@@ -431,10 +406,10 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
     },
     {
       id: 'ta-youtube-host',
-      label: 'YouTube தொகுப்பாளர்',
-      description: 'Warm, engaging Tamil video host',
+      label: 'ஒலிபரப்பு தொகுப்பாளர்',
+      description: 'Warm, engaging Tamil audio host',
       direction:
-        'Speak in warm, relaxed, engaging Tamil like a trusted YouTube video host guiding viewers smoothly through each point.',
+        'Speak in warm, relaxed, engaging Tamil like a trusted podcast host guiding listeners smoothly through each point.',
       pauseStyle: 'short',
       scriptLanguage: 'ta',
       videoTypes: ['youtube', 'custom'],
@@ -461,7 +436,7 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
     },
     {
       id: 'ta-documentary',
-      label: 'ஆவணப் படக் குரல்',
+      label: 'ஆவண உரைக் குரல்',
       description: 'Poised, authoritative documentary Tamil',
       direction:
         'Read in calm, deep, authoritative Tamil with composed pacing and thoughtful pauses between statements.',
@@ -473,10 +448,10 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
   en: [
     {
       id: 'en-short-hook',
-      label: 'Brisk Short / Reel',
-      description: 'Upbeat, scroll-stopping short-form read',
+      label: 'Brisk Short Clip',
+      description: 'Upbeat, attention-grabbing short read',
       direction:
-        'Natural, conversational, energetic English voiceover for a short vertical video. Keep pacing brisk, clear, and engaging.',
+        'Natural, conversational, energetic English voiceover for a short audio clip. Keep pacing brisk, clear, and engaging.',
       pauseStyle: 'short',
       scriptLanguage: 'en',
       videoTypes: ['short', 'ad', 'custom'],
@@ -493,10 +468,10 @@ export const DELIVERY_PRESETS_BY_LANGUAGE: Record<ScriptLanguage, DeliveryPreset
     },
     {
       id: 'en-youtube-host',
-      label: 'YouTube Creator Host',
-      description: 'Natural creator tone for longer videos',
+      label: 'Podcast / Channel Host',
+      description: 'Natural creator tone for longer episodes',
       direction:
-        'Speak in warm, conversational, confident English like an engaging YouTube host speaking naturally to the camera.',
+        'Speak in warm, conversational, confident English like an engaging host speaking naturally to listeners.',
       pauseStyle: 'short',
       scriptLanguage: 'en',
       videoTypes: ['youtube', 'custom'],
@@ -575,24 +550,24 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     },
     {
       id: 'mix-youtube-intro',
-      title: 'YouTube Video Intro',
-      category: 'YouTube video',
+      title: 'Podcast / Channel Intro',
+      category: 'Podcast / Channel',
       videoType: 'youtube',
       targetSeconds: 32,
       presetId: 'mix-youtube-host',
       scriptLanguage: 'mix',
       lines: [
         'வணக்கம் friends! இன்னைக்கு ஒரு super useful topic பார்க்கப் போறோம்.',
-        'நம்மில் நிறைய பேர் தினமும் பண்ணுற 3 common mistakes பத்திதான் இந்த video.',
-        'First point-ஐ கடைசி வரைக்கும் miss பண்ணாம பாருங்க.',
+        'நம்மில் நிறைய பேர் தினமும் பண்ணுற 3 common mistakes பத்திதான் இந்த episode.',
+        'First point-ஐ கடைசி வரைக்கும் miss பண்ணாம கேளுங்க.',
         'Bonus-ஆ ஒரு practical checklist-உம் share பண்றேன்.',
-        'Video பிடிச்சா subscribe பண்ணிட்டு comment-ல உங்க கருத்து சொல்லுங்க!',
+        'Episode பிடிச்சா follow பண்ணிட்டு comment-ல உங்க கருத்து சொல்லுங்க!',
       ],
     },
     {
       id: 'mix-short-tip',
-      title: 'Quick Tip Short / Reel',
-      category: 'Short/Reel',
+      title: 'Quick Tip Short Clip',
+      category: 'Short Clip',
       videoType: 'short',
       targetSeconds: 18,
       presetId: 'mix-short-hook',
@@ -638,7 +613,7 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     {
       id: 'mix-demo',
       title: 'Product Walkthrough Demo',
-      category: 'Product demo',
+      category: 'Product spotlight',
       videoType: 'demo',
       targetSeconds: 24,
       presetId: 'mix-explainer',
@@ -647,7 +622,7 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
         'Your Brand dashboard-ல உங்க daily workflow எப்படி work ஆகுதுனு பாருங்க.',
         'Project create பண்ணின உடனே language மற்றும் voice select பண்ணலாம்.',
         'ஒரே click-ல clean audio மற்றும் synced captions ready.',
-        'Download பண்ணி நேரடியா உங்க video-ல use பண்ணுங்க!',
+        'Download பண்ணி நேரடியா உங்க project-ல use பண்ணுங்க!',
       ],
     },
     {
@@ -728,8 +703,8 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     },
     {
       id: 'ta-youtube-intro',
-      title: 'YouTube காணொளி அறிமுகம்',
-      category: 'YouTube video',
+      title: 'தொடர் / சேனல் அறிமுகம்',
+      category: 'Podcast / Channel',
       videoType: 'youtube',
       targetSeconds: 30,
       presetId: 'ta-youtube-host',
@@ -737,14 +712,14 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
       lines: [
         'அனைவருக்கும் வணக்கம்! இன்று மிகவும் பயனுள்ள ஒரு தலைப்பைப் பார்க்கப் போகிறோம்.',
         'பலரும் அடிக்கடி செய்யும் மூன்று முக்கியத் தவறுகளை இங்கே காணலாம்.',
-        'இறுதி வரை தொடர்ந்து பாருங்கள், இறுதியில் ஒரு சிறப்பு வழிகாட்டியும் உள்ளது.',
+        'இறுதி வரை தொடர்ந்து கேளுங்கள், இறுதியில் ஒரு சிறப்பு வழிகாட்டியும் உள்ளது.',
         'பிடித்திருந்தால் சேனலைப் பின்தொடர்ந்து உங்கள் கருத்தைக் கூறுங்கள்!',
       ],
     },
     {
       id: 'ta-short-tip',
-      title: 'விரைவுக் குறிப்பு குறும்படம்',
-      category: 'Short/Reel',
+      title: 'விரைவுக் குறிப்பு பதிவு',
+      category: 'Short Clip',
       videoType: 'short',
       targetSeconds: 18,
       presetId: 'ta-short-hook',
@@ -758,7 +733,7 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     },
     {
       id: 'ta-explainer',
-      title: 'கருத்து விளக்கக் காணொளி',
+      title: 'கருத்து விளக்க உரை',
       category: 'Explainer',
       videoType: 'explainer',
       targetSeconds: 26,
@@ -789,7 +764,7 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     {
       id: 'ta-demo',
       title: 'தயாரிப்பு செயல்முறை விளக்கம்',
-      category: 'Product demo',
+      category: 'Product spotlight',
       videoType: 'demo',
       targetSeconds: 24,
       presetId: 'ta-explainer',
@@ -798,7 +773,7 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
         'Your Brand செயலியில் உங்கள் பணிகளை எப்படி விரைவுபடுத்துவது எனக் காண்போம்.',
         'புதிய திட்டத்தைத் தொடங்கியதும் மொழியையும் குரலையும் தேர்ந்தெடுக்கலாம்.',
         'ஒரே அழுத்தத்தில் துல்லியமான ஒலியும் துணைத் தலைப்புகளும் தயாராகும்.',
-        'உடனே தரவிறக்கி உங்கள் காணொளியில் இணையுங்கள்!',
+        'உடனே தரவிறக்கி உங்கள் திட்டத்தில் இணையுங்கள்!',
       ],
     },
     {
@@ -879,23 +854,23 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     },
     {
       id: 'en-youtube-intro',
-      title: 'YouTube Video Intro',
-      category: 'YouTube video',
+      title: 'Podcast / Channel Intro',
+      category: 'Podcast / Channel',
       videoType: 'youtube',
       targetSeconds: 28,
       presetId: 'en-youtube-host',
       scriptLanguage: 'en',
       lines: [
-        'Hey everyone, welcome back to the channel!',
+        'Hey everyone, welcome back to the show!',
         'Today we are breaking down three subtle habits that silently slow down your progress.',
         'Stick around until tip number three because it is the easiest one to fix right away.',
-        'Let us dive straight in — and feel free to subscribe if you find this helpful.',
+        'Let us dive straight in — and feel free to follow if you find this helpful.',
       ],
     },
     {
       id: 'en-short-tip',
-      title: 'Quick Tip Short / Reel',
-      category: 'Short/Reel',
+      title: 'Quick Tip Short Clip',
+      category: 'Short Clip',
       videoType: 'short',
       targetSeconds: 16,
       presetId: 'en-short-hook',
@@ -940,16 +915,16 @@ export const SCRIPT_TEMPLATES_BY_LANGUAGE: Record<ScriptLanguage, ScriptTemplate
     {
       id: 'en-demo',
       title: 'Product Walkthrough Demo',
-      category: 'Product demo',
+      category: 'Product spotlight',
       videoType: 'demo',
       targetSeconds: 22,
       presetId: 'en-explainer',
       scriptLanguage: 'en',
       lines: [
-        'Let us walk through how Your Brand streamlines your entire production workflow.',
-        'Start by selecting your video format and preferred language.',
-        'Paste or write your script, preview natural voices, and render synced captions in seconds.',
-        'Everything exports clean and ready for your timeline.',
+        'Let us walk through how Your Brand streamlines your entire audio workflow.',
+        'Start by selecting your audio format and preferred language.',
+        'Paste or write your script, preview natural voices, and export clean audio in seconds.',
+        'Everything exports crisp and ready to publish.',
       ],
     },
     {

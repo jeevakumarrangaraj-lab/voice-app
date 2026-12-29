@@ -170,14 +170,14 @@ export function ScriptStepPanel({
         })}
       </div>
 
-      {/* Video Type Selector */}
+      {/* Audio Format Selector */}
       <div className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
         <label className="flex items-center justify-between gap-3 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-          <span className="shrink-0">Video type</span>
+          <span className="shrink-0">Audio format</span>
           <select
             value={settings.videoType}
             onChange={(e) => onChangeVideoType(e.target.value as VideoType)}
-            aria-label="Video type"
+            aria-label="Audio format"
             className="min-h-[38px] flex-1 max-w-[230px] rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-semibold text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
           >
             {VIDEO_TYPE_OPTIONS.map((opt) => (
@@ -192,8 +192,8 @@ export function ScriptStepPanel({
             type="text"
             value={settings.customVideoType || ''}
             onChange={(e) => onChangeCustomVideoType(e.target.value)}
-            placeholder="Specify video type (e.g. Podcast intro, Course lesson)…"
-            aria-label="Custom video type name"
+            placeholder="Specify audio format (e.g. Podcast intro, Course lesson)…"
+            aria-label="Custom audio format name"
             className="min-h-[38px] w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
           />
         )}
@@ -341,7 +341,7 @@ export function ScriptStepPanel({
                 Ready for your {videoTypeLabel} script
               </p>
               <p className="mt-1 text-zinc-500 dark:text-zinc-400">
-                Type your lines below, paste via Bulk, or generate ideas for this video type.
+                Type your lines below, paste via Bulk, or generate ideas for this audio format.
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <button

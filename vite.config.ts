@@ -17,7 +17,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'Voice Studio',
           short_name: 'Voice Studio',
-          description: 'Generate, preview, pace, translate, mix, and export natural Tamil and English voiceovers for any video or brand on laptop and phone.',
+          description: 'Generate, preview, pace, translate, mix music, and export natural Tamil and English MP3 and WAV voiceovers for any audio project or brand.',
           theme_color: '#b91c1c',
           background_color: '#f8f9fb',
           display: 'standalone',

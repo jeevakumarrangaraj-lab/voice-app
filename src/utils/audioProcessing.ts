@@ -194,11 +194,6 @@ export function mixVoiceWithMusicPcm(options: {
   customMusicSampleRate?: number;
   autoDuck: boolean;
   duckStrength: number;
-  videoAudioSamples?: Float32Array | null;
-  videoAudioSampleRate?: number;
-  keepVideoAudio?: boolean;
-  videoAudioVolume?: number;
-  duckVideoAudio?: boolean;
 }): Uint8Array {
   const {
     voiceWavBytes,
@@ -208,22 +203,12 @@ export function mixVoiceWithMusicPcm(options: {
     customMusicSampleRate,
     autoDuck,
     duckStrength,
-    videoAudioSamples,
-    videoAudioSampleRate,
-    keepVideoAudio = true,
-    videoAudioVolume = 0.45,
-    duckVideoAudio = true,
   } = options;
 
   const safeVol = Math.max(0, Math.min(0.6, musicVolume));
-  const safeVideoVol = Math.max(0, Math.min(1, videoAudioVolume));
   const hasMusic = musicBed !== 'none' && safeVol > 0.001;
-  const hasVideoAudio =
-    keepVideoAudio &&
-    safeVideoVol > 0.001 &&
-    Boolean(videoAudioSamples && videoAudioSamples.length > 0);
 
-  if (!hasMusic && !hasVideoAudio) {
+  if (!hasMusic) {
     return voiceWavBytes;
   }
 
@@ -233,14 +218,14 @@ export function mixVoiceWithMusicPcm(options: {
   const totalFrames = Math.floor(samples.length / channels);
   if (totalFrames === 0) return voiceWavBytes;
 
-  // For built-in synth beds without ducking and without video audio, reuse fast existing mixer
-  if (hasMusic && !hasVideoAudio && musicBed !== 'custom' && !autoDuck) {
+  // For built-in synth beds without ducking, reuse fast existing mixer
+  if (musicBed !== 'custom' && !autoDuck) {
     return mixVoiceWithMusicBed(voiceWavBytes, musicBed, safeVol);
   }
 
   // Extract pure music signal aligned to voice frames
   const musicOnlyWav =
-    hasMusic && musicBed !== 'custom'
+    musicBed !== 'custom'
       ? mixVoiceWithMusicBed(
           buildWavFromInt16(new Int16Array(totalFrames), sampleRate, 1),
           musicBed,
@@ -259,8 +244,7 @@ export function mixVoiceWithMusicPcm(options: {
     voiceMono[f] = sum / channels;
   }
 
-  const needsDuckEnv = (hasMusic && autoDuck) || (hasVideoAudio && duckVideoAudio);
-  const duckEnv = needsDuckEnv
+  const duckEnv = autoDuck
     ? computeAutoDuckEnvelope(voiceMono, sampleRate, duckStrength)
     : null;
 
@@ -273,10 +257,6 @@ export function mixVoiceWithMusicPcm(options: {
     customMusicSampleRate && customMusicSampleRate > 0
       ? customMusicSampleRate / sampleRate
       : 1;
-  const videoRateRatio =
-    videoAudioSampleRate && videoAudioSampleRate > 0
-      ? videoAudioSampleRate / sampleRate
-      : 1;
 
   for (let f = 0; f < totalFrames; f += 1) {
     const t = f / sampleRate;
@@ -286,25 +266,15 @@ export function mixVoiceWithMusicPcm(options: {
       fade = Math.max(0, (duration - t) / fadeOutSec);
     }
 
-    let bedSample = 0;
-    if (hasMusic) {
-      let rawMusic = 0;
-      if (musicBed === 'custom' && customMusicSamples && customMusicSamples.length > 0) {
-        const idx = Math.floor(f * customRateRatio) % customMusicSamples.length;
-        rawMusic = customMusicSamples[idx] ?? 0;
-      } else if (synthMusicParsed) {
-        rawMusic = (synthMusicParsed.samples[f] ?? 0) / 32768;
-      }
-      const duckGain = autoDuck && duckEnv ? duckEnv[f] : 1;
-      bedSample += rawMusic * safeVol * fade * duckGain;
+    let rawMusic = 0;
+    if (musicBed === 'custom' && customMusicSamples && customMusicSamples.length > 0) {
+      const idx = Math.floor(f * customRateRatio) % customMusicSamples.length;
+      rawMusic = customMusicSamples[idx] ?? 0;
+    } else if (synthMusicParsed) {
+      rawMusic = (synthMusicParsed.samples[f] ?? 0) / 32768;
     }
-
-    if (hasVideoAudio && videoAudioSamples && videoAudioSamples.length > 0) {
-      const vIdx = Math.floor(f * videoRateRatio) % videoAudioSamples.length;
-      const rawVid = videoAudioSamples[vIdx] ?? 0;
-      const vidDuckGain = duckVideoAudio && duckEnv ? duckEnv[f] : 1;
-      bedSample += rawVid * safeVideoVol * vidDuckGain;
-    }
+    const duckGain = autoDuck && duckEnv ? duckEnv[f] : 1;
+    const bedSample = rawMusic * safeVol * fade * duckGain;
 
     for (let ch = 0; ch < channels; ch += 1) {
       const v = samples[f * channels + ch] / 32768;
@@ -399,7 +369,7 @@ export function encodeWavToMp3Blob(wavBytes: Uint8Array, kbps = 128): Blob {
 
 export function buildExportFilename(
   label: string,
-  extension: 'wav' | 'mp3' | 'srt' | 'mp4' | 'webm' | 'png',
+  extension: 'wav' | 'mp3' | 'srt',
   speed?: number,
   languageTag?: string
 ): string {
