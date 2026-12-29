@@ -1,0 +1,6 @@
+{
+  "name": "Voice Studio",
+  "description": "Generate, preview, pace, translate, and export natural Tamil and English voiceovers with synced captions, music mixing, and video export for any video or brand.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
